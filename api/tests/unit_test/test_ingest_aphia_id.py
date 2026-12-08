@@ -152,6 +152,29 @@ class IngestAphiaIdTests(TestCase):
         client.synonyms.assert_called_once_with(leaf_id)
 
     @patch("api.services.ingest_aphia_id.WoRMSClient")
+    def test_ingest_deduplicates_vernaculars(self, MockClient: MagicMock):
+        """Only persist one row when WoRMS repeats a vernacular name and language."""
+        client = MockClient.return_value
+        client.record.side_effect = lambda aid: RECORD_BY_ID.get(int(aid))
+        client.classification.return_value = CLASSIFICATION_RETURN_VALUE
+        client.vernaculars.return_value = [
+            {"vernacular": "zoanthids", "language_code": "eng"},
+            {"vernacular": "zoanthids", "language_code": "eng"},
+        ]
+        client.synonyms.return_value = []
+
+        IngestAphiaId({LEAF_ID}).ingest_aphia_id(LEAF_ID)
+
+        self.assertEqual(
+            Vernacular.objects.filter(
+                taxon_id=LEAF_ID,
+                name="zoanthids",
+                language_code="eng",
+            ).count(),
+            1,
+        )
+
+    @patch("api.services.ingest_aphia_id.WoRMSClient")
     def test_ingest_rank(self, MockClient: MagicMock):
         """Tests that ingesting rank.
 
