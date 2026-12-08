@@ -318,10 +318,15 @@ class IngestAphiaId:
         Vernacular.objects.filter(taxon=leaf).delete()
         logger.info("Processing vernaculars and synonyms for AphiaID=%d", aphia_id)
         to_create = []
+        seen_vernaculars: set[tuple[str, str]] = set()
         for vernacular in vernaculars:
             name = (vernacular.get("vernacular") or "").strip()
             lang = (vernacular.get("language_code") or "").strip()
             if name and lang:
+                key = (name, lang)
+                if key in seen_vernaculars:
+                    continue
+                seen_vernaculars.add(key)
                 to_create.append(Vernacular(taxon=leaf, name=name, language_code=lang))
         if to_create:
             Vernacular.objects.bulk_create(to_create)
