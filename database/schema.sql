@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict c31qWLKVeuN0YnZZuY02akUdG1C3iT9sOuigQOI42HsQ7HzcGMxl3NfGUAeffUi
+\restrict 4QZeFlwgKyeGyksfPMRUtsMMYZ1FDhaYmv38jNHertwu99ISLIfvgoghgtccvqy
 
--- Dumped from database version 18.6 (Debian 18.6-1.pgdg13+2)
--- Dumped by pg_dump version 18.6 (Debian 18.6-1.pgdg13+2)
+-- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
+-- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -1076,5 +1076,5 @@ ALTER TABLE ONLY public.vernaculars
 -- PostgreSQL database dump complete
 --
 
-\unrestrict c31qWLKVeuN0YnZZuY02akUdG1C3iT9sOuigQOI42HsQ7HzcGMxl3NfGUAeffUi
+\unrestrict 4QZeFlwgKyeGyksfPMRUtsMMYZ1FDhaYmv38jNHertwu99ISLIfvgoghgtccvqy
 

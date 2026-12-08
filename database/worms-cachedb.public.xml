@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<database name="worms-cachedb" schema="public" type="PostgreSQL - 18.6 (Debian 18.6-1.pgdg13+2)">
+<database name="worms-cachedb" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <tables>
       <table name="api_refreshstate" remarks="" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="name" nullable="false" remarks="" size="32" type="varchar" typeCode="12"/>
