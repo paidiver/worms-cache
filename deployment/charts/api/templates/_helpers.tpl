@@ -1,3 +1,11 @@
+{{- define "worms-cache-api.image" -}}
+{{- $tag := required "Set api.image.tag to a published, versioned API image tag" .Values.api.image.tag -}}
+{{- if eq (toString $tag) "latest" -}}
+{{- fail "api.image.tag must be a versioned tag; latest is not supported" -}}
+{{- end -}}
+{{- printf "%s:%s" .Values.api.image.repository (toString $tag) -}}
+{{- end -}}
+
 {{/*
 Expand the name of the chart.
 */}}

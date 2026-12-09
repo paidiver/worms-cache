@@ -19,7 +19,7 @@ spec:
 
           containers:
             - name: refresh
-              image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+              image: {{ include "worms-cache-api.image" . | quote }}
               imagePullPolicy: {{ .Values.api.image.pullPolicy }}
               securityContext:
                 runAsUser: {{ .Values.api.securityContext.runAsUser | default 1000 }}

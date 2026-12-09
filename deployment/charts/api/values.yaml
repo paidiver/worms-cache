@@ -15,7 +15,7 @@ api:
   componentName: "worms-cache-api"
   image:
     repository: ghcr.io/paidiver/worms-cache
-    tag: latest
+    tag: ""
     pullPolicy: Always
     imagePullSecret: "worms-cache-api-ghcr-pull-secret"
   port: 8000
@@ -97,21 +97,10 @@ migrateJob:
   enabled: true
   runOnInstall: true
   runOnUpgrade: true
-  image:
-    repository: ghcr.io/paidiver/worms-cache
-    tag: latest
-    pullPolicy: Always
-    imagePullSecret: "worms-cache-api-ghcr-pull-secret"
-
 ingestJob:
   enabled: false
   runOnInstall: true
   runOnUpgrade: false
-  image:
-    repository: ghcr.io/paidiver/worms-cache
-    tag: latest
-    pullPolicy: Always
-    imagePullSecret: "worms-cache-api-ghcr-pull-secret"
   aphiaIdsFile: "initial_aphia_ids.txt"
   addRanks: true
 

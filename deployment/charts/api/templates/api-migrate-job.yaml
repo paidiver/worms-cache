@@ -18,7 +18,7 @@ spec:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       initContainers:
         - name: wait-for-postgres
-          image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+          image: {{ include "worms-cache-api.image" . | quote }}
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1000
@@ -43,8 +43,8 @@ spec:
             {{- include "worms-cache-api.dbEnv" . | nindent 12 }}
       containers:
         - name: migrate
-          image: "{{ .Values.migrateJob.image.repository }}:{{ .Values.migrateJob.image.tag }}"
-          imagePullPolicy: {{ .Values.migrateJob.image.pullPolicy }}
+          image: {{ include "worms-cache-api.image" . | quote }}
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
           env:
             {{- include "worms-cache-api.dbEnv" . | nindent 12 }}
             - name: DJANGO_SECRET_KEY
