@@ -63,7 +63,6 @@ These are the mapped endpoints from the WoRMS REST API:
 ├── manage.py
 ├── pyproject.toml      # Project metadata & dependencies (uv)
 ├── uv.lock         # Locked dependency versions
-├── tox.ini             # Test, lint, and format automation
 ├── ruff.toml           # Ruff configuration
 ├── README.md
 ├── LICENSE
@@ -264,25 +263,29 @@ The API has one protected endpoint for cache ingestion (`/api/ingest/`) which re
 
 ## Development Workflow
 
-Format code using Ruff:
+Run the tests:
 
 ```bash
-docker compose -f docker/docker-compose.yml run --rm worms-cache tox -e format
+docker compose -f docker/docker-compose.yml run --rm worms-cache uv run --locked pytest -v
+```
+
+Format code with Ruff:
+
+```bash
+docker compose -f docker/docker-compose.yml run --rm worms-cache uv run --locked ruff format .
 ```
 
 Run lint checks:
 
 ```bash
-docker compose -f docker/docker-compose.yml run --rm worms-cache tox -e lint
+docker compose -f docker/docker-compose.yml run --rm worms-cache uv run --locked ruff check .
 ```
 
-Run the test suite with coverage:
+Apply Ruff lint fixes:
 
 ```bash
-docker compose -f docker/docker-compose.yml run --rm worms-cache tox -e py313
+docker compose -f docker/docker-compose.yml run --rm worms-cache uv run --locked ruff check . --fix
 ```
-
-Coverage reports are written to `coverage_reports/`.
 
 ## API Examples
 

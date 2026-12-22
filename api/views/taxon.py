@@ -8,6 +8,7 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_sche
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -27,6 +28,7 @@ from api.services.token_auth import TokenAuth
 
 TAXAMATCH_LIMIT = 50
 TOKENS_WITH_GENUS_SPECIES = 2
+APHIA_ID_LIMIT = 1000
 
 AJAX_BY_NAME_PART_PARAMETERS = [
     OpenApiParameter(name="name_part", type=OpenApiTypes.STR, location=OpenApiParameter.PATH, required=True),
@@ -152,7 +154,7 @@ class TaxonViewSet(viewsets.ReadOnlyModelViewSet):
         aphia_ids = request.data.get("aphia_ids")
         if not isinstance(aphia_ids, list) or not aphia_ids:
             return Response({"detail": "aphia_ids must be a non-empty list."}, status=status.HTTP_400_BAD_REQUEST)
-        if len(aphia_ids) > 1000 or any(
+        if len(aphia_ids) > APHIA_ID_LIMIT or any(
             not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in aphia_ids
         ):
             return Response(

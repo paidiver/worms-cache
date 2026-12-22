@@ -97,6 +97,8 @@ class TaxonBulkSerializer(serializers.ModelSerializer):
         return self.context.get("classification_by_id", {}).get(obj.aphia_id, [])
 
     class Meta:
+        """Meta information for the TaxonBulkSerializer."""
+
         model = Taxon
         fields = ("aphia_id", "scientific_name", "rank", "status", "classification")
 

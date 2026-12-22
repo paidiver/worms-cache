@@ -117,6 +117,10 @@ class TaxonViewSetTests(APITestCase):
         """
         return reverse("taxa-classification", kwargs={"aphia_id": aphia_id})
 
+    def bulk_classification_url(self) -> str:
+        """Return the URL for bulk classification lookups."""
+        return reverse("taxa-bulk-classification")
+
     def synonyms_url(self, aphia_id: int) -> str:
         """Return the URL for the synonyms endpoint for a given AphiaID.
 
@@ -250,6 +254,48 @@ class TaxonViewSetTests(APITestCase):
         self.assertEqual(data["child"]["AphiaID"], self.phylum.aphia_id)
         self.assertEqual(data["child"]["child"]["AphiaID"], self.leaf.aphia_id)
         self.assertIsNone(data["child"]["child"]["child"])
+
+    def test_bulk_classification_returns_requested_taxa_and_ancestors(self):
+        """Bulk results are ID ordered, deduplicated, and include nearest-first ancestors."""
+        resp = self.client.post(
+            self.bulk_classification_url(),
+            {"aphia_ids": [self.leaf.aphia_id, self.root.aphia_id, self.leaf.aphia_id, 123456]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual([item["aphia_id"] for item in resp.data], [self.root.aphia_id, self.leaf.aphia_id])
+        leaf = resp.data[1]
+        self.assertEqual(leaf["scientific_name"], self.leaf.scientific_name)
+        self.assertEqual(
+            leaf["classification"],
+            [{"aphia_id": self.phylum.aphia_id, "scientific_name": "Chordata", "rank": "Phylum"}],
+        )
+        self.assertEqual(resp.data[0]["classification"], [])
+
+    def test_bulk_classification_handles_missing_ancestor_and_parent_cycle(self):
+        """Missing ancestors terminate a chain, and cycles cannot produce infinite chains."""
+        self.root.parent = self.leaf
+        self.root.save(update_fields=["parent"])
+        resp = self.client.post(self.bulk_classification_url(), {"aphia_ids": [self.root.aphia_id]}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            resp.data[0]["classification"],
+            [
+                {"aphia_id": self.leaf.aphia_id, "scientific_name": "Gadus morhua", "rank": "Species"},
+                {"aphia_id": self.phylum.aphia_id, "scientific_name": "Chordata", "rank": "Phylum"},
+            ],
+        )
+
+    def test_bulk_classification_rejects_invalid_ids(self):
+        """Bulk classification validates the required list, ID values, and maximum count."""
+        url = self.bulk_classification_url()
+        for payload in ({}, {"aphia_ids": []}, {"aphia_ids": "3"}, {"aphia_ids": [True]}, {"aphia_ids": [0]}):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.client.post(url, payload, format="json").status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            self.client.post(url, {"aphia_ids": [1] * 1001}, format="json").status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
 
     def test_classification_resolves_synonym(self):
         """Test that the classification endpoint resolves to the valid taxon when given an invalid/synonym AphiaID."""
