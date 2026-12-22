@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict dofXbzgyxoGLJ45h74928UPbTWhhBfZrhpPh3wI0TKHYglzJChr5UbkG3rQpdB9
+\restrict yVjjM7WpOHa9F6KODPOZV3v4141us3ohdxMhRFObvnIItpDj29gsy7sfr5hnzzu
 
 -- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
 -- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
@@ -1076,5 +1076,5 @@ ALTER TABLE ONLY public.vernaculars
 -- PostgreSQL database dump complete
 --
 
-\unrestrict dofXbzgyxoGLJ45h74928UPbTWhhBfZrhpPh3wI0TKHYglzJChr5UbkG3rQpdB9
+\unrestrict yVjjM7WpOHa9F6KODPOZV3v4141us3ohdxMhRFObvnIItpDj29gsy7sfr5hnzzu
 
