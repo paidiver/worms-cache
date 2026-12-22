@@ -252,7 +252,7 @@ All wrapped in atomic transactions.
 ### Name Index Rebuild
 
 After ingestion, in the same command, it will:
-* Parses genus/epithet of each taxon added to the database
+* Parses genus/epithet of each taxon added to the DB
 * Normalizes canonical names
 * Adds synonyms as separate index rows
 * Bulk inserts with chunking data into the `NameIndex` table
