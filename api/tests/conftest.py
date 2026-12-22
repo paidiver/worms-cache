@@ -3,9 +3,9 @@
 import os
 
 import django
+import pytest
 from django.conf import settings
 from django.test.runner import DiscoverRunner
-import pytest
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()

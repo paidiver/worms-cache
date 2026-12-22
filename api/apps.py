@@ -11,4 +11,4 @@ class ApiConfig(AppConfig):
 
     def ready(self):
         """Import signal handlers."""
-        import api.schema  # noqa: F401
+        import api.schema  # noqa: F401, PLC0415
