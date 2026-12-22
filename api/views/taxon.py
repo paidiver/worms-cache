@@ -8,7 +8,6 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_sche
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -18,6 +17,7 @@ from api.serializers.query import validate_query
 from api.serializers.taxon import (
     ClassificationNodeSerializer,
     IngestAphiaIdSerializer,
+    TaxonBulkSerializer,
     TaxonWormsLikeSerializer,
 )
 from api.services.filters import candidate_name_rows, rank_names_for_range
@@ -128,6 +128,76 @@ class TaxonViewSet(viewsets.ReadOnlyModelViewSet):
         if links:
             response["Link"] = ", ".join(links)
         return response
+
+    @extend_schema(
+        request={
+            "application/json": {
+                "type": "object",
+                "properties": {"aphia_ids": {"type": "array", "items": {"type": "integer"}}},
+                "required": ["aphia_ids"],
+            }
+        },
+        responses={200: TaxonBulkSerializer(many=True)},
+    )
+    @action(detail=False, methods=["post"], url_path="bulk_classification")
+    def bulk_classification(self, request: Request) -> Response:
+        """Return requested taxa and all available higher classification ranks.
+
+        Args:
+            request: Request containing a JSON list of positive AphiaIDs.
+
+        Returns:
+            Taxon details and ancestor classification chains for found identifiers.
+        """
+        aphia_ids = request.data.get("aphia_ids")
+        if not isinstance(aphia_ids, list) or not aphia_ids:
+            return Response({"detail": "aphia_ids must be a non-empty list."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(aphia_ids) > 1000 or any(
+            not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in aphia_ids
+        ):
+            return Response(
+                {"detail": "aphia_ids must contain at most 1000 positive integers."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        taxa = list(Taxon.objects.filter(aphia_id__in=set(aphia_ids)).order_by("aphia_id"))
+        parent_ids = {taxon.parent_id for taxon in taxa if taxon.parent_id}
+        ancestor_by_id = {}
+        seen = {taxon.aphia_id for taxon in taxa}
+        while parent_ids:
+            frontier = parent_ids - seen
+            if not frontier:
+                break
+            ancestors = list(
+                Taxon.objects.filter(aphia_id__in=frontier).values("aphia_id", "scientific_name", "rank", "parent_id")
+            )
+            parent_ids = set()
+            for ancestor in ancestors:
+                ancestor_by_id[ancestor["aphia_id"]] = ancestor
+                seen.add(ancestor["aphia_id"])
+                if ancestor["parent_id"]:
+                    parent_ids.add(ancestor["parent_id"])
+
+        classification_by_id = {}
+        for taxon in taxa:
+            chain = []
+            parent_id = taxon.parent_id
+            visited = {taxon.aphia_id}
+            while parent_id and parent_id not in visited:
+                visited.add(parent_id)
+                parent = ancestor_by_id.get(parent_id)
+                if parent is None:
+                    break
+                chain.append(
+                    {
+                        "aphia_id": parent["aphia_id"],
+                        "scientific_name": parent["scientific_name"],
+                        "rank": parent["rank"],
+                    }
+                )
+                parent_id = parent["parent_id"]
+            classification_by_id[taxon.aphia_id] = chain
+        serializer = TaxonBulkSerializer(taxa, many=True, context={"classification_by_id": classification_by_id})
+        return Response(serializer.data)
 
     @extend_schema(
         parameters=[

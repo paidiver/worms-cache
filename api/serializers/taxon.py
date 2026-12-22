@@ -87,6 +87,20 @@ class TaxonMiniSerializer(serializers.ModelSerializer):
         ]
 
 
+class TaxonBulkSerializer(serializers.ModelSerializer):
+    """Compact taxon fields with the full ancestor chain for bulk lookups."""
+
+    classification = serializers.SerializerMethodField()
+
+    def get_classification(self, obj: Taxon):
+        """Return ancestors from the immediate parent up to the highest cached parent."""
+        return self.context.get("classification_by_id", {}).get(obj.aphia_id, [])
+
+    class Meta:
+        model = Taxon
+        fields = ("aphia_id", "scientific_name", "rank", "status", "classification")
+
+
 class ClassificationNodeSerializer(serializers.Serializer):
     """Serializer for representing a taxon in a classification tree structure."""
 
