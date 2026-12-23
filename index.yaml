@@ -2,6 +2,20 @@ apiVersion: v1
 entries:
   api:
   - apiVersion: v2
+    appVersion: 0.1.10-test8
+    created: "2026-12-23T11:34:59.510538931Z"
+    description: A database and API for imagery metadata and worms-cache
+    digest: dc5790ff4941974a2571c8f0a379bc8a61995d338fc15fedd72eb2a01c718dd3
+    maintainers:
+    - email: tobias.ferreira@noc.ac.uk
+      name: tobfer
+      url: bodc.ac.uk
+    name: api
+    type: application
+    urls:
+    - https://github.com/paidiver/worms-cache/releases/download/api-0.1.10-test8/api-0.1.10-test8.tgz
+    version: 0.1.10-test8
+  - apiVersion: v2
     appVersion: 0.1.10-test7
     created: "2026-12-09T10:49:59.247089574Z"
     description: A database and API for imagery metadata and worms-cache
@@ -57,4 +71,4 @@ entries:
     urls:
     - https://github.com/paidiver/worms-cache/releases/download/api-0.1.10-test4/api-0.1.10-test4.tgz
     version: 0.1.10-test4
-generated: "2026-12-09T10:49:59.247105879Z"
+generated: "2026-12-23T11:34:59.51057623Z"
