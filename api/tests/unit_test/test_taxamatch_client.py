@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+import requests
 from django.test import SimpleTestCase
 
 from api.services.taxamatch_client import TaxamatchError, match_batch
@@ -112,3 +113,33 @@ class TaxamatchClientTests(SimpleTestCase):
 
         match_batch([{"q": "a", "candidates": []}])
         self.assertEqual(mock_post.call_args.kwargs["timeout"], 3.0)
+
+    @patch("api.services.taxamatch_client.requests.post", side_effect=requests.Timeout)
+    def test_match_batch_timeout_is_reported_as_gateway_timeout(self, _mock_post):
+        """Translate an upstream timeout to a 504 TaxamatchError."""
+        with self.assertRaises(TaxamatchError) as ctx:
+            match_batch([{"q": "x", "candidates": []}])
+        self.assertEqual(ctx.exception.status_code, 504)
+
+    @patch("api.services.taxamatch_client.requests.post", side_effect=requests.ConnectionError)
+    def test_match_batch_request_error_is_reported(self, _mock_post):
+        """Translate other request failures to a safe TaxamatchError."""
+        with self.assertRaises(TaxamatchError) as ctx:
+            match_batch([{"q": "x", "candidates": []}])
+        self.assertEqual(str(ctx.exception), "Taxamatch service is unavailable.")
+
+    @patch("api.services.taxamatch_client.requests.post")
+    def test_match_batch_invalid_json_is_reported(self, mock_post):
+        """Report invalid upstream JSON as a TaxamatchError."""
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.side_effect = ValueError("invalid json")
+        with self.assertRaisesRegex(TaxamatchError, "invalid JSON"):
+            match_batch([{"q": "x", "candidates": []}])
+
+    @patch("api.services.taxamatch_client.requests.post")
+    def test_match_batch_rejects_invalid_result_values(self, mock_post):
+        """Reject match IDs that are not valid candidate integer IDs."""
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.return_value = {"results": [{"matched_ids": [True]}]}
+        with self.assertRaisesRegex(TaxamatchError, "invalid matching results"):
+            match_batch([{"q": "x", "candidates": [{"id": 1}]}])

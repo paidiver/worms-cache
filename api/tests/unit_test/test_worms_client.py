@@ -95,6 +95,37 @@ class WoRMSClientTests(SimpleTestCase):
         session.get.assert_called_once()
         response.raise_for_status.assert_called_once()
 
+    def test_get_translates_timeout_and_invalid_json(self):
+        """Translate upstream timeouts and malformed JSON into WoRMSError."""
+        client = WoRMSClient(base_url="https://worms.example")
+        cm, _ = self._mock_session_cm(MagicMock())
+        cm.__enter__.return_value.get.side_effect = requests.Timeout
+        with patch.object(WoRMSClient, "_session", return_value=cm), self.assertRaises(WoRMSError) as ctx:
+            client._get("/record")
+        self.assertEqual(ctx.exception.status_code, 504)
+
+        response = MagicMock(status_code=200)
+        response.json.side_effect = ValueError("bad json")
+        cm, _ = self._mock_session_cm(response)
+        with patch.object(WoRMSClient, "_session", return_value=cm), self.assertRaisesRegex(WoRMSError, "invalid JSON"):
+            client._get("/record")
+
+    def test_records_by_date_rejects_invalid_page_and_repeated_page(self):
+        """Reject malformed change pages and repeated full pages."""
+        client = WoRMSClient(base_url="https://worms.example")
+        with (
+            patch.object(WoRMSClient, "_get", return_value={"AphiaID": 1}),
+            self.assertRaisesRegex(WoRMSError, "invalid change page"),
+        ):
+            client.records_by_date("2024-01-01", "2024-01-02")
+
+        full_page = [{"AphiaID": index} for index in range(50)]
+        with (
+            patch.object(WoRMSClient, "_get", side_effect=[full_page, full_page]),
+            self.assertRaisesRegex(WoRMSError, "repeated a change page"),
+        ):
+            client.records_by_date("2024-01-01", "2024-01-02")
+
     def test_record_builds_correct_path(self):
         """Test that record() builds the correct API path and returns the expected result."""
         client = WoRMSClient(base_url="https://worms.example")
